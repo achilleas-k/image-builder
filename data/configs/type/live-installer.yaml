@@ -1,0 +1,90 @@
+---
+names: [workstation-live-installer, live-installer]
+filename: live-installer.iso
+mime_type: application/x-iso9660-image
+bootable: true
+exports: [bootiso]
+function: "live-installer"
+
+system:
+  locale: "en_US.UTF-8"  # override distro default
+
+iso:
+  rootfs:
+    type: "squashfs"
+    excludes:
+      - "boot/efi/.*"
+      - "boot/grub2/.*"
+      - "boot/config-.*"
+      - "boot/initramfs-.*"
+      - "boot/loader/.*"
+      - "boot/symvers-.*"
+      - "boot/System.map-.*"
+      - "usr/lib/sysimage/rpm/.*"
+      - "var/lib/rpm/.*"
+      - "var/lib/yum/.*"
+      - "var/lib/dnf/.*"
+  grub2:
+    default_menu_entry: 1
+  preparer: "image-builder - https://osbuild.org/"
+  publisher: "Fedora Project"
+
+installer:
+  anaconda:
+    variant: "Workstation"
+    enabled_modules:
+      - "org.fedoraproject.Anaconda.Modules.Localization"
+      - "org.fedoraproject.Anaconda.Modules.Network"
+      - "org.fedoraproject.Anaconda.Modules.Payloads"
+      - "org.fedoraproject.Anaconda.Modules.Runtime"
+      - "org.fedoraproject.Anaconda.Modules.Storage"
+      - "org.fedoraproject.Anaconda.Modules.Timezone"
+      - "org.fedoraproject.Anaconda.Modules.Users"
+  lorax:
+    logos_package: fedora-logos
+    release_package: fedora-release
+    template_package: lorax-templates-generic
+    templates:
+      - path: 99-generic/runtime-postinstall.tmpl
+      - path: 99-generic/runtime-cleanup.tmpl
+        after_dracut: true
+
+  rpms:
+    options:
+      install_weak_deps: true
+    sets:
+      # override package sets from x86_64-iso that we don't want
+      syslinux:
+        include:
+      tools:
+        include:
+      memtest:
+        include:
+
+      # base package set
+      installer:
+        include:
+          - "@workstation-product-environment"
+          - "@anaconda-tools"
+          - "anaconda-install-env-deps"
+          - "anaconda-live"
+          - "anaconda-dracut"
+          - "anaconda-webui"
+          - "dracut-live"
+          - "glibc-all-langpacks"
+          - "kernel"
+          - "kernel-modules"
+          - "kernel-modules-extra"
+          - "livesys-scripts"
+          - "rng-tools"
+          - "rdma-core"
+          - "gnome-kiosk"
+        exclude:
+          - "@dial-up"
+          - "@input-methods"
+          - "@standard"
+          - "device-mapper-multipath"
+          - "fcoe-utils"
+          - "gfs2-utils"
+          - "reiserfs-utils"
+          - "sdubby"

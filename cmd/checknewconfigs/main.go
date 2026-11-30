@@ -211,6 +211,17 @@ func main() {
 			arch:      "x86_64",
 			imageType: "network-installer",
 		},
+		{
+			layers: []string{
+				"distro/fedora.yaml",
+				"distro/fedora-44-x86_64.yaml",
+				"platform/x86_64-iso.yaml",
+				"type/live-installer.yaml",
+			},
+			distro:    "fedora-44",
+			arch:      "x86_64",
+			imageType: "live-installer",
+		},
 	}
 
 	for _, mapping := range configMappings {

@@ -1,0 +1,8 @@
+# Configuration unique to Fedora 44 on x86_64
+---
+iso:
+  # This kind of property is the trickiest to handle in an elegant way. It
+  # combines information that usually lives in multiple places into a single
+  # string: distro name, distro version, architecture, and a product name. This
+  # ISO label makes the strongest case for variables and/or templates.
+  label: "Fedora-44-Workstation-x86_64"

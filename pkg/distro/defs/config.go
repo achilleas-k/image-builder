@@ -478,10 +478,12 @@ type SystemdDropinService struct {
 }
 
 type ISOConfig struct {
-	Label    string                `yaml:"label,omitempty"`
-	Rootfs   ISORootfsConfig       `yaml:"rootfs,omitempty"`
-	BootType *manifest.ISOBootType `yaml:"boot_type,omitempty"`
-	Grub2    Grub2Config           `yaml:"grub2,omitempty"`
+	Label     string                `yaml:"label,omitempty"`
+	Preparer  string                `yaml:"preparer,omitempty"`
+	Publisher string                `yaml:"publisher,omitempty"`
+	Rootfs    ISORootfsConfig       `yaml:"rootfs,omitempty"`
+	BootType  *manifest.ISOBootType `yaml:"boot_type,omitempty"`
+	Grub2     Grub2Config           `yaml:"grub2,omitempty"`
 }
 
 type ISORootfsConfig struct {
@@ -498,6 +500,7 @@ type InstallerConfig struct {
 }
 
 type AnacondaConfig struct {
+	Variant        string   `yaml:"variant,omitempty"`
 	EnabledModules []string `yaml:"enabled_modules,omitempty"`
 }
 
@@ -563,6 +566,8 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		imageFunction = imageInstallerImage
 	case "network-installer":
 		imageFunction = networkInstallerImage
+	case "live-installer":
+		imageFunction = liveInstallerImage
 	case "container":
 		imageFunction = containerImage
 	default:
@@ -582,6 +587,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		requiredPartitionSizes: config.Partitioning.RequiredPartitionSizes,
 		partitionTable:         &pt,
 		isoLabel:               config.ISO.Label,
+		variant:                config.Installer.Anaconda.Variant,
 		imageConfig: distro.ImageConfig{
 			KernelOptions:          config.System.KernelOptions,
 			Locale:                 &config.System.Locale,
@@ -639,8 +645,8 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 				ClusterSize:     nil,
 			},
 			Label:        nil,
-			Preparer:     nil,
-			Publisher:    nil,
+			Preparer:     &config.ISO.Preparer,
+			Publisher:    &config.ISO.Publisher,
 			Application:  nil,
 			ExcludePaths: []string{},
 		},
