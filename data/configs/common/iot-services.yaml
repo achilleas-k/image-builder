@@ -1,0 +1,17 @@
+---
+system:
+  systemd:
+    services:
+      enable:
+        - "NetworkManager.service"
+        - "firewalld.service"
+        - "sshd.service"
+        - "greenboot-healthcheck"
+        - "bootloader-update"
+    presets:
+      - name: "ignition-firstboot-complete.service"
+        state: "enable"
+      - name: "coreos-ignition-write-issues.service"
+        state: "enable"
+      - name: "fdo-client-linuxapp.service"
+        state: "enable"

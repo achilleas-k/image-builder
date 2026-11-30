@@ -1,0 +1,133 @@
+---
+names: [iot-commit, fedora-iot-commit]
+filename: commit.tar
+mime_type: application/x-tar
+bootable: false
+exports: [commit-archive]
+function: ostree-commit
+
+system:
+  kernel_options:
+    - rw
+    - coreos.no_persist_ip
+  systemd:
+    machine_id:
+      first_boot: ""  # unset distro default
+
+  ignition:
+    platform: "qemu"
+  init:
+    dracut:
+      - filename: 40-fips.conf
+        config:
+          add_modules:
+            - fips
+  bootupd:
+    generate_metadata: true
+
+content:
+  ostree:
+    # NOTE: perhaps we should separate the two refs:
+    # 1. The ref of the ostree commit to pull for content (see iot-qcow2.yaml)
+    #    which makes sense to be here
+    # 2. The ref of the ostree commit being built (like in this file), which
+    #    might make more sense as a top-level option, like the filename
+    ref: "fedora/44/x86_64/iot"
+  rpms:
+    options:
+      install_weak_deps: false  # distro/fedora.yaml sets this to true
+    sets:
+      os:
+        include:
+          - "NetworkManager"
+          - "NetworkManager-wifi"
+          - "NetworkManager-wwan"
+          - "aardvark-dns"
+          - "atheros-firmware"
+          - "attr"
+          - "authselect"
+          - "bash"
+          - "bash-completion"
+          - "bootupd"
+          - "brcmfmac-firmware"
+          - "chrony"
+          - "clevis"
+          - "clevis-dracut"
+          - "clevis-luks"
+          - "clevis-pin-tpm2"
+          - "container-selinux"
+          - "containernetworking-plugins"
+          - "coreutils"
+          - "cracklib-dicts"
+          - "criu"
+          - "cryptsetup"
+          - "curl"
+          - "dosfstools"
+          - "dracut-config-generic"
+          - "dracut-network"
+          - "e2fsprogs"
+          - "efibootmgr"
+          - "fdo-client"
+          - "fdo-owner-cli"
+          - "fedora-iot-config"
+          - "fedora-release-iot"
+          - "firewalld"
+          - "fwupd"
+          - "fwupd-efi"
+          - "fwupd-plugin-modem-manager"
+          - "fwupd-plugin-uefi-capsule-data"
+          - "glibc"
+          - "glibc-minimal-langpack"
+          - "gnupg2"
+          - "greenboot"
+          - "greenboot-default-health-checks"
+          - "gzip"
+          - "hostname"
+          - "ignition"
+          - "ignition-edge"
+          - "ima-evm-utils"
+          - "iproute"
+          - "iputils"
+          - "iwd"
+          - "iwlwifi-mvm-firmware"
+          - "keyutils"
+          - "less"
+          - "libsss_sudo"
+          - "linux-firmware"
+          - "lvm2"
+          - "netavark"
+          - "nss-altfiles"
+          - "openssh-clients"
+          - "openssh-server"
+          - "openssl"
+          - "pinentry"
+          - "podman"
+          - "policycoreutils"
+          - "polkit"
+          - "procps-ng"
+          - "realtek-firmware"
+          - "rootfiles"
+          - "rpm"
+          - "screen"
+          - "selinux-policy-targeted"
+          - "setools-console"
+          - "setup"
+          - "shadow-utils"
+          - "skopeo"
+          - "sssd-client"
+          - "sudo"
+          - "systemd"
+          - "systemd-resolved"
+          - "tar"
+          - "tmux"
+          - "tpm2-pkcs11"
+          - "traceroute"
+          - "usbguard"
+          - "util-linux"
+          - "vim-minimal"
+          - "wireless-regdb"
+          - "wpa_supplicant"
+          - "xfsprogs"
+          - "xz"
+          - "zram-generator"
+          - "filesystem"

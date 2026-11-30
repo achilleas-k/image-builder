@@ -128,3 +128,11 @@
     - common/cloud-init-services.yaml
     - common/iot-pt-x86_64.yaml
     - type/iot-qcow2.yaml
+- arch: x86_64
+  distro: fedora-44
+  imagetype: iot-commit
+  layers:
+    - distro/fedora.yaml
+    - platform/x86_64-base.yaml
+    - common/iot-services.yaml
+    - type/iot-commit.yaml

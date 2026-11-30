@@ -15,7 +15,8 @@ system:
       default_datastream: "/usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml"
 
   systemd:
-    machine_id_uninitialized: true
+    machine_id:
+      first_boot: "yes"
 
   time:
     timezone: "UTC"

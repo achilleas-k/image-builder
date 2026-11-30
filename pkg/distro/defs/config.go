@@ -89,6 +89,7 @@ type SystemConfig struct {
 	Ignition            IgnitionConfig   `yaml:"ignition,omitempty"`
 	RootUser            RootUserConfig   `yaml:"root_user,omitempty"`
 	OSTree              OSTreeConfig     `yaml:"ostree,omitempty"`
+	Bootupd             BootupdConfig    `yaml:"bootupd,omitempty"` // NOTE: move under bootloader?
 }
 
 type PartitioningConfig struct {
@@ -114,11 +115,16 @@ type PayloadConfig struct {
 }
 
 type SystemdConfig struct {
-	DefaultTarget          string          `yaml:"default_target,omitempty"`
-	MachineIdUninitialized bool            `yaml:"machine_id_uninitialized,omitempty"`
-	Services               SystemdServices `yaml:"services,omitempty"`
-	Logind                 SystemdLogind   `yaml:"logind,omitempty"`
-	Dropins                SystemdDropins  `yaml:"dropins,omitempty"`
+	DefaultTarget string          `yaml:"default_target,omitempty"`
+	MachineID     MachineIDConfig `yaml:"machine_id,omitempty"`
+	Services      SystemdServices `yaml:"services,omitempty"`
+	Logind        SystemdLogind   `yaml:"logind,omitempty"`
+	Dropins       SystemdDropins  `yaml:"dropins,omitempty"`
+	Presets       SystemdPresets  `yaml:"presets,omitempty"`
+}
+
+type MachineIDConfig struct {
+	FirstBoot string `yaml:"first_boot,omitempty"`
 }
 
 type SystemdServices struct {
@@ -488,6 +494,25 @@ type SystemdDropinService struct {
 	Environment []KeyValue `yaml:"environment,omitempty"`
 }
 
+type SystemdPresets []SystemdPreset
+
+func (presets SystemdPresets) stageOptions() []osbuild.Preset {
+	options := make([]osbuild.Preset, len(presets))
+	for idx, preset := range presets {
+		options[idx] = osbuild.Preset{
+			Name:  preset.Name,
+			State: osbuild.PresetState(preset.State),
+		}
+	}
+
+	return options
+}
+
+type SystemdPreset struct {
+	Name  string `yaml:"name,omitempty"`
+	State string `yaml:"state,omitempty"`
+}
+
 type ISOConfig struct {
 	Label     string                `yaml:"label,omitempty"`
 	Preparer  string                `yaml:"preparer,omitempty"`
@@ -533,6 +558,10 @@ type OSTreeConfig struct {
 
 type OSTreeSysrootConfig struct {
 	ReadOnly bool `yaml:"readonly,omitempty"`
+}
+
+type BootupdConfig struct {
+	GenerateMetadata bool `yaml:"generate_metadata,omitempty"`
 }
 
 type KeyValue struct {
@@ -600,7 +629,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 	case "network-installer":
 		imageFunction = networkInstallerImage
 	case "ostree-commit":
-		fallthrough
+		imageFunction = ostreeCommitImage
 	case "ostree-container":
 		fallthrough
 	case "ostree-installer":
@@ -639,7 +668,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 			DisabledServices:       config.System.Systemd.Services.Disable,
 			MaskedServices:         config.System.Systemd.Services.Mask,
 			DefaultTarget:          &config.System.Systemd.DefaultTarget,
-			MachineIdUninitialized: &config.System.Systemd.MachineIdUninitialized,
+			MachineIdUninitialized: common.ToPtr(config.System.Systemd.MachineID.FirstBoot == "yes"),
 			InstallWeakDeps:        &config.Content.RPMs.Options.InstallWeakDeps,
 			ExcludeDocs:            &config.Content.RPMs.Options.ExcludeDocs,
 			InstallLangs:           config.Content.RPMs.Options.InstallLangs,
@@ -656,11 +685,13 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 			CloudInit:                 config.System.CloudInit.stageOptions(),
 			SshdConfig:                config.System.Sshd.stageOptions(),
 			SystemdDropin:             config.System.Systemd.Dropins.stageOptions(),
+			Presets:                   config.System.Systemd.Presets.stageOptions(),
 			NoSELinux:                 &config.System.Security.SELinux.Disabled,
 			RPM:                       config.System.RPM.stageOptions(),
 			IgnitionPlatform:          &config.System.Ignition.Platform,
 			LockRootUser:              &config.System.RootUser.Lock,
 			OSTreeConfSysrootReadOnly: &config.System.OSTree.Sysroot.ReadOnly,
+			BootupdGenMetadata:        &config.System.Bootupd.GenerateMetadata,
 		},
 		installerConfig: distro.InstallerConfig{
 			EnabledAnacondaModules:  config.Installer.Anaconda.EnabledModules,
@@ -762,8 +793,7 @@ func NewConfig(it *imageType) (BuildConfig, error) {
 			UpdateDefaultKernel: v(it.imageConfig.UpdateDefaultKernel),
 			Hostname:            v(it.imageConfig.Hostname),
 			Systemd: SystemdConfig{
-				DefaultTarget:          v(it.imageConfig.DefaultTarget),
-				MachineIdUninitialized: v(it.imageConfig.MachineIdUninitialized),
+				DefaultTarget: v(it.imageConfig.DefaultTarget),
 				Services: SystemdServices{
 					Enable:  it.imageConfig.EnabledServices,
 					Disable: it.imageConfig.DisabledServices,
