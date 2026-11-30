@@ -199,6 +199,18 @@ func main() {
 			arch:      "x86_64",
 			imageType: "container",
 		},
+		{
+			layers: []string{
+				"distro/centos-10.yaml",
+				"distro/centos-10-x86_64.yaml",
+				"platform/x86_64-base.yaml",
+				"platform/x86_64-iso.yaml",
+				"type/net-installer.yaml",
+			},
+			distro:    "centos-10",
+			arch:      "x86_64",
+			imageType: "network-installer",
+		},
 	}
 
 	for _, mapping := range configMappings {

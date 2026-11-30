@@ -1,0 +1,144 @@
+---
+names: [network-installer]
+filename: netinst.iso
+mime_type: application/x-iso9660-image
+bootable: true
+exports: [bootiso]
+function: "network-installer"
+
+iso:
+  rootfs:
+    type: "squashfs"
+    excludes:
+      - "boot/efi/.*"
+      - "boot/grub2/.*"
+      - "boot/config-.*"
+      - "boot/initramfs-.*"
+      - "boot/loader/.*"
+      - "boot/symvers-.*"
+      - "boot/System.map-.*"
+      - "usr/lib/sysimage/rpm/.*"
+      - "var/lib/rpm/.*"
+      - "var/lib/yum/.*"
+      - "var/lib/dnf/.*"
+  grub2:
+    default_menu_entry: 1
+
+installer:
+  anaconda:
+    enabled_modules:
+      - "org.fedoraproject.Anaconda.Modules.Network"
+      - "org.fedoraproject.Anaconda.Modules.Payloads"
+      - "org.fedoraproject.Anaconda.Modules.Runtime"
+      - "org.fedoraproject.Anaconda.Modules.Storage"
+  dracut:
+    add_modules:
+      - "nvdimm"  # non-volatile DIMM firmware (provides nfit, cuse, and nd_e820)
+      - "net-lib"
+    add_drivers:
+      - "ipmi_devintf"
+      - "ipmi_msghandler"
+  lorax:
+    logos_package: redhat-logos
+    release_package: redhat-release
+    template_package: lorax-templates-rhel
+    templates:
+      - path: 80-rhel/runtime-postinstall.tmpl
+      - path: 80-rhel/runtime-cleanup.tmpl
+        after_dracut: true
+
+  rpms:
+    options:
+      install_weak_deps: true
+    sets:
+      # override package sets from x86_64-iso that we don't want
+      syslinux:
+        include:
+      tools:
+        include:
+      memtest:
+        include:
+
+      # base package set
+      installer:
+        include:
+          - "anaconda"
+          - "anaconda-widgets"
+          - "kdump-anaconda-addon"
+          - "anaconda-install-img-deps"
+          - "redhat-release-eula"
+          - "device-mapper-multipath"
+          - "dnf"
+          - "rpm-ostree"
+          - "ostree"
+          - "pigz"
+          - "kernel"
+          - "kernel-modules"
+          - "kernel-modules-extra"
+          - "grubby"
+          - "glibc-all-langpacks"
+          - "plymouth"
+          - "anaconda-dracut"
+          - "dracut-network"
+          - "dracut-config-generic"
+          - "initscripts"
+          - "cryptsetup"
+          - "rpcbind"
+          - "kbd"
+          - "kbd-misc"
+          - "tar"
+          - "xz"
+          - "curl"
+          - "bzip2"
+          - "rsvg-pixbuf-loader"
+          - "rsyslog"
+          - "xfsprogs"
+          - "dosfstools"
+          - "device-mapper-persistent-data"
+          - "xfsdump"
+          - "udisks2"
+          - "udisks2-iscsi"
+          - "hostname"
+          - "libblockdev-lvm-dbus"
+          - "volume_key"
+          - "nss-tools"
+          - "selinux-policy-targeted"
+          - "audit"
+          - "ethtool"
+          - "openssh-server"
+          - "nfs-utils"
+          - "openssh-clients"
+          - "net-tools"
+          - "ipcalc"
+          - "nmap-ncat"
+          - "prefixdevname"
+          - "pciutils"
+          - "usbutils"
+          - "ipmitool"
+          - "mt-st"
+          - "smartmontools"
+          - "hdparm"
+          - "rdma-core"
+          - "rng-tools"
+          - "nvme-cli"
+          - "default-fonts-core-sans"
+          - "default-fonts-other-sans"
+          - "google-noto-sans-cjk-fonts"
+          - "gdb-gdbserver"
+          - "python3-pyatspi"
+          - "nano"
+          - "vim-minimal"
+          - "strace"
+          - "lsof"
+          - "xz"
+          - "less"
+          - "wget"
+          - "rsync"
+          - "bind-utils"
+          - "ftp"
+          - "mtr"
+          - "spice-vdagent"
+          - "hexedit"
+          - "sg3_utils"
+          - "perl-interpreter"
+          - "restore"

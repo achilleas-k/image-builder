@@ -561,6 +561,8 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		imageFunction = diskImage
 	case "image-installer":
 		imageFunction = imageInstallerImage
+	case "network-installer":
+		imageFunction = networkInstallerImage
 	case "container":
 		imageFunction = containerImage
 	default:
