@@ -562,14 +562,14 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 	switch config.FunctionName {
 	case "disk":
 		imageFunction = diskImage
-	case "image-installer":
-		imageFunction = imageInstallerImage
-	case "network-installer":
-		imageFunction = networkInstallerImage
-	case "live-installer":
-		imageFunction = liveInstallerImage
 	case "container":
 		imageFunction = containerImage
+	case "image-installer":
+		imageFunction = imageInstallerImage
+	case "live-installer":
+		imageFunction = liveInstallerImage
+	case "network-installer":
+		imageFunction = networkInstallerImage
 	default:
 		return nil, fmt.Errorf("unhandled image function name: %s", config.FunctionName)
 	}
