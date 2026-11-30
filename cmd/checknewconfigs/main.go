@@ -222,6 +222,18 @@ func main() {
 			arch:      "x86_64",
 			imageType: "live-installer",
 		},
+		{
+			layers: []string{
+				"distro/fedora.yaml",
+				"platform/x86_64-base.yaml",
+				"common/cloud-init-services.yaml",
+				"common/iot-pt-x86_64.yaml",
+				"type/iot-qcow2.yaml",
+			},
+			distro:    "fedora-44",
+			arch:      "x86_64",
+			imageType: "iot-qcow2",
+		},
 	}
 
 	for _, mapping := range configMappings {

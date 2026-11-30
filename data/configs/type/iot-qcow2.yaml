@@ -1,0 +1,31 @@
+---
+names: [iot-qcow2, iot-qcow2-image]
+filename: image.qcow2
+mime_type: application/x-qemu-disk
+bootable: true
+default_size: 10 GiB
+exports: [qcow2]
+function: ostree-disk
+
+system:
+  kernel_options:
+    - rw
+    - coreos.no_persist_ip
+  systemd:
+    default_target: "multi-user.target"
+  keyboard:
+    keymap: "us"
+  ignition:
+    platform: "qemu"
+  root_user:
+    lock: true
+  ostree:
+    sysroot:
+      readonly: true
+
+content:
+  ostree:
+    name: "fedora-iot"
+    remote_name: "fedora-iot"
+    ref: "fedora/44/x86_64/iot"
+    url: "mirrorlist=https://ostree.fedoraproject.org/iot/mirrorlist"

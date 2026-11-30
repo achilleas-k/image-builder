@@ -48,7 +48,8 @@ type BlueprintConfig struct {
 }
 
 type ContentConfig struct {
-	RPMs RPMsConfig `yaml:"rpms,omitempty"`
+	RPMs   RPMsConfig         `yaml:"rpms,omitempty"`
+	OSTree OSTreeCommitConfig `yaml:"ostree,omitempty"`
 }
 
 type RPMsConfig struct {
@@ -60,6 +61,13 @@ type RPMsOptionsConfig struct {
 	InstallWeakDeps bool     `yaml:"install_weak_deps,omitempty"`
 	InstallLangs    []string `yaml:"install_langs,omitempty"`
 	ExcludeDocs     bool     `yaml:"exclude_docs,omitempty"`
+}
+
+type OSTreeCommitConfig struct {
+	Name       string `yaml:"name,omitempty"`
+	RemoteName string `yaml:"remote_name,omitempty"`
+	Ref        string `yaml:"ref,omitempty"`
+	URL        string `yaml:"url,omitempty"`
 }
 
 type SystemConfig struct {
@@ -78,6 +86,9 @@ type SystemConfig struct {
 	Sshd                SshdConfig       `yaml:"sshd,omitempty"`
 	Security            SecurityConfig   `yaml:"security,omitempty"`
 	RPM                 RPMConfig        `yaml:"rpm,omitempty"`
+	Ignition            IgnitionConfig   `yaml:"ignition,omitempty"`
+	RootUser            RootUserConfig   `yaml:"root_user,omitempty"`
+	OSTree              OSTreeConfig     `yaml:"ostree,omitempty"`
 }
 
 type PartitioningConfig struct {
@@ -508,6 +519,22 @@ type Grub2Config struct {
 	DefaultMenuEntry int `yaml:"default_menu_entry,omitempty"`
 }
 
+type IgnitionConfig struct {
+	Platform string `yaml:"platform,omitempty"`
+}
+
+type RootUserConfig struct {
+	Lock bool `yaml:"lock,omitempty"`
+}
+
+type OSTreeConfig struct {
+	Sysroot OSTreeSysrootConfig `yaml:"sysroot,omitempty"`
+}
+
+type OSTreeSysrootConfig struct {
+	ReadOnly bool `yaml:"readonly,omitempty"`
+}
+
 type KeyValue struct {
 	Key   string `yaml:"key"`
 	Value string `yaml:"value"`
@@ -568,6 +595,8 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		imageFunction = imageInstallerImage
 	case "live-installer":
 		imageFunction = liveInstallerImage
+	case "ostree-disk":
+		imageFunction = ostreeDiskImage
 	case "network-installer":
 		imageFunction = networkInstallerImage
 	default:
@@ -611,12 +640,15 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 				Networking: config.System.Network.Enabled,
 				NoZeroConf: config.System.Network.NoZeroConf,
 			},
-			SystemdLogind: config.System.Systemd.Logind.Configs.stageOptions(),
-			CloudInit:     config.System.CloudInit.stageOptions(),
-			SshdConfig:    config.System.Sshd.stageOptions(),
-			SystemdDropin: config.System.Systemd.Dropins.stageOptions(),
-			NoSELinux:     &config.System.Security.SELinux.Disabled,
-			RPM:           config.System.RPM.stageOptions(),
+			SystemdLogind:             config.System.Systemd.Logind.Configs.stageOptions(),
+			CloudInit:                 config.System.CloudInit.stageOptions(),
+			SshdConfig:                config.System.Sshd.stageOptions(),
+			SystemdDropin:             config.System.Systemd.Dropins.stageOptions(),
+			NoSELinux:                 &config.System.Security.SELinux.Disabled,
+			RPM:                       config.System.RPM.stageOptions(),
+			IgnitionPlatform:          &config.System.Ignition.Platform,
+			LockRootUser:              &config.System.RootUser.Lock,
+			OSTreeConfSysrootReadOnly: &config.System.OSTree.Sysroot.ReadOnly,
 		},
 		installerConfig: distro.InstallerConfig{
 			EnabledAnacondaModules:  config.Installer.Anaconda.EnabledModules,
@@ -650,6 +682,14 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 			Application:  nil,
 			ExcludePaths: []string{},
 		},
+
+		ostree: ostreeConfig{
+			Name:       config.Content.OSTree.Name,
+			RemoteName: config.Content.OSTree.RemoteName,
+			Ref:        config.Content.OSTree.Ref,
+			URL:        config.Content.OSTree.URL,
+		},
+		ostreeRef: config.Content.OSTree.Ref, // dupe
 
 		platform: bf.platform,
 
