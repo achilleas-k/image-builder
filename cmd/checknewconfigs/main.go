@@ -14,15 +14,16 @@ import (
 	"github.com/osbuild/image-builder/pkg/manifest"
 	"github.com/osbuild/image-builder/pkg/manifestgen/manifestmock"
 	"github.com/osbuild/image-builder/pkg/rpmmd"
+	"go.yaml.in/yaml/v3"
 )
 
 const diffpath = "./diff/"
 
 type ConfigMapping struct {
-	layers    []string
-	distro    string
-	arch      string
-	imageType string
+	Layers    []string `yaml:"layers"`
+	Distro    string   `yaml:"distro"`
+	Arch      string   `yaml:"arch"`
+	ImageType string   `yaml:"imagetype"`
 }
 
 func check(err error) {
@@ -61,198 +62,32 @@ func compare(converted, orig manifest.OSBuildManifest, name string) {
 }
 
 func main() {
-	configMappings := []ConfigMapping{
-		{
-			layers: []string{
-				"distro/fedora.yaml",
-				"platform/x86_64-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/cloud-init-services.yaml",
-				"common/vm-pt-x86_64.yaml",
-				"type/fedora-qcow2.yaml",
-			},
-			distro:    "fedora-44",
-			arch:      "x86_64",
-			imageType: "generic-qcow2",
-		},
-		{
-			layers: []string{
-				"distro/fedora.yaml",
-				"platform/x86_64-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/cloud-init-services.yaml",
-				"common/vm-pt-x86_64.yaml",
-				// "cloud/ec2.yaml",  // this is probably a bug in our main definitions - the chrony settings aren't set for Fedora
-				"type/fedora-ami.yaml",
-			},
-			distro:    "fedora-44",
-			arch:      "x86_64",
-			imageType: "ami",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"platform/x86_64-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/cloud-init-services.yaml",
-				"common/vm-noboot-x86_64-pt.yaml",
-				"common/ec2-x86_64-dracut.yaml",
-				"cloud/ec2.yaml",
-				"type/el-ami.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "x86_64",
-			imageType: "ami",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"platform/aarch64-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/cloud-init-services.yaml",
-				"common/vm-noboot-aarch64-pt.yaml",
-				"cloud/ec2.yaml",
-				"type/el-ami.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "aarch64",
-			imageType: "ami",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"distro/centos-10-x86_64.yaml",
-				"platform/x86_64-base.yaml",
-				"platform/x86_64-iso.yaml",
-				"type/image-installer.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "x86_64",
-			imageType: "image-installer",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"distro/centos-10-aarch64.yaml",
-				"platform/aarch64-base.yaml",
-				"platform/aarch64-iso.yaml",
-				"type/image-installer.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "aarch64",
-			imageType: "image-installer",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"platform/x86_64-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/vm-noboot-x86_64-pt.yaml",
-				"type/el-qcow2.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "x86_64",
-			imageType: "qcow2",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"platform/aarch64-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/vm-noboot-aarch64-pt.yaml",
-				"type/el-qcow2.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "aarch64",
-			imageType: "qcow2",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"platform/ppc64le-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/vm-noboot-ppc64le-pt.yaml",
-				"type/el-qcow2.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "ppc64le",
-			imageType: "qcow2",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"platform/s390x-base.yaml",
-				"common/customizations-for-disk.yaml",
-				"common/vm-noboot-s390x-pt.yaml",
-				"type/el-qcow2.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "s390x",
-			imageType: "qcow2",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"type/container.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "x86_64",
-			imageType: "container",
-		},
-		{
-			layers: []string{
-				"distro/centos-10.yaml",
-				"distro/centos-10-x86_64.yaml",
-				"platform/x86_64-base.yaml",
-				"platform/x86_64-iso.yaml",
-				"type/net-installer.yaml",
-			},
-			distro:    "centos-10",
-			arch:      "x86_64",
-			imageType: "network-installer",
-		},
-		{
-			layers: []string{
-				"distro/fedora.yaml",
-				"distro/fedora-44-x86_64.yaml",
-				"platform/x86_64-iso.yaml",
-				"type/live-installer.yaml",
-			},
-			distro:    "fedora-44",
-			arch:      "x86_64",
-			imageType: "live-installer",
-		},
-		{
-			layers: []string{
-				"distro/fedora.yaml",
-				"platform/x86_64-base.yaml",
-				"common/cloud-init-services.yaml",
-				"common/iot-pt-x86_64.yaml",
-				"type/iot-qcow2.yaml",
-			},
-			distro:    "fedora-44",
-			arch:      "x86_64",
-			imageType: "iot-qcow2",
-		},
-	}
+	var configMappings []ConfigMapping
+
+	fp, err := os.Open("./cmd/checknewconfigs/mapping.yaml")
+	check(err)
+
+	decoder := yaml.NewDecoder(fp)
+	decoder.KnownFields(true)
+	check(decoder.Decode(&configMappings))
 
 	for _, mapping := range configMappings {
-		config, err := defs.Load(mapping.layers...)
+		config, err := defs.Load(mapping.Layers...)
 		check(err)
 
-		d, err := defs.New(mapping.distro)
+		d, err := defs.New(mapping.Distro)
 		check(err)
 
-		a, err := d.GetArch(mapping.arch)
+		a, err := d.GetArch(mapping.Arch)
 		check(err)
 
-		it, err := a.GetImageType(mapping.imageType)
+		it, err := a.GetImageType(mapping.ImageType)
 		check(err)
 
 		converted, err := defs.ImageTypeFromConfig(config, it)
 		check(err)
 
-		basename := fmt.Sprintf("%s-%s-%s", mapping.distro, mapping.arch, mapping.imageType)
+		basename := fmt.Sprintf("%s-%s-%s", mapping.Distro, mapping.Arch, mapping.ImageType)
 		compare(doManifest(converted), doManifest(it), basename)
 	}
 }

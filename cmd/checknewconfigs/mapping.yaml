@@ -1,0 +1,130 @@
+---
+- arch: x86_64
+  distro: fedora-44
+  imagetype: generic-qcow2
+  layers:
+    - distro/fedora.yaml
+    - platform/x86_64-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/cloud-init-services.yaml
+    - common/vm-pt-x86_64.yaml
+    - type/fedora-qcow2.yaml
+- arch: x86_64
+  distro: fedora-44
+  imagetype: ami
+  layers:
+    - distro/fedora.yaml
+    - platform/x86_64-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/cloud-init-services.yaml
+    - common/vm-pt-x86_64.yaml
+    - type/fedora-ami.yaml
+- arch: x86_64
+  distro: centos-10
+  imagetype: ami
+  layers:
+    - distro/centos-10.yaml
+    - platform/x86_64-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/cloud-init-services.yaml
+    - common/vm-noboot-x86_64-pt.yaml
+    - common/ec2-x86_64-dracut.yaml
+    - cloud/ec2.yaml
+    - type/el-ami.yaml
+- arch: aarch64
+  distro: centos-10
+  imagetype: ami
+  layers:
+    - distro/centos-10.yaml
+    - platform/aarch64-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/cloud-init-services.yaml
+    - common/vm-noboot-aarch64-pt.yaml
+    - cloud/ec2.yaml
+    - type/el-ami.yaml
+- arch: x86_64
+  distro: centos-10
+  imagetype: image-installer
+  layers:
+    - distro/centos-10.yaml
+    - distro/centos-10-x86_64.yaml
+    - platform/x86_64-base.yaml
+    - platform/x86_64-iso.yaml
+    - type/image-installer.yaml
+- arch: aarch64
+  distro: centos-10
+  imagetype: image-installer
+  layers:
+    - distro/centos-10.yaml
+    - distro/centos-10-aarch64.yaml
+    - platform/aarch64-base.yaml
+    - platform/aarch64-iso.yaml
+    - type/image-installer.yaml
+- arch: x86_64
+  distro: centos-10
+  imagetype: qcow2
+  layers:
+    - distro/centos-10.yaml
+    - platform/x86_64-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/vm-noboot-x86_64-pt.yaml
+    - type/el-qcow2.yaml
+- arch: aarch64
+  distro: centos-10
+  imagetype: qcow2
+  layers:
+    - distro/centos-10.yaml
+    - platform/aarch64-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/vm-noboot-aarch64-pt.yaml
+    - type/el-qcow2.yaml
+- arch: ppc64le
+  distro: centos-10
+  imagetype: qcow2
+  layers:
+    - distro/centos-10.yaml
+    - platform/ppc64le-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/vm-noboot-ppc64le-pt.yaml
+    - type/el-qcow2.yaml
+- arch: s390x
+  distro: centos-10
+  imagetype: qcow2
+  layers:
+    - distro/centos-10.yaml
+    - platform/s390x-base.yaml
+    - common/customizations-for-disk.yaml
+    - common/vm-noboot-s390x-pt.yaml
+    - type/el-qcow2.yaml
+- arch: x86_64
+  distro: centos-10
+  imagetype: container
+  layers:
+    - distro/centos-10.yaml
+    - type/container.yaml
+- arch: x86_64
+  distro: centos-10
+  imagetype: network-installer
+  layers:
+    - distro/centos-10.yaml
+    - distro/centos-10-x86_64.yaml
+    - platform/x86_64-base.yaml
+    - platform/x86_64-iso.yaml
+    - type/net-installer.yaml
+- arch: x86_64
+  distro: fedora-44
+  imagetype: live-installer
+  layers:
+    - distro/fedora.yaml
+    - distro/fedora-44-x86_64.yaml
+    - platform/x86_64-iso.yaml
+    - type/live-installer.yaml
+- arch: x86_64
+  distro: fedora-44
+  imagetype: iot-qcow2
+  layers:
+    - distro/fedora.yaml
+    - platform/x86_64-base.yaml
+    - common/cloud-init-services.yaml
+    - common/iot-pt-x86_64.yaml
+    - type/iot-qcow2.yaml
