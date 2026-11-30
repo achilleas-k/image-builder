@@ -142,3 +142,9 @@
   layers:
     - distro/fedora.yaml
     - type/wsl.yaml
+- arch: x86_64
+  distro: fedora-44
+  imagetype: pxe-tar-xz
+  layers:
+    - distro/fedora.yaml
+    - type/pxe-tar.yaml

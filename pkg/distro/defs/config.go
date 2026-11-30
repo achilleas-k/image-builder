@@ -636,7 +636,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 	case "tar":
 		imageFunction = tarImage
 	case "pxe-tar":
-		fallthrough
+		imageFunction = pxeTarImage
 	case "ostree-installer":
 		fallthrough
 	case "ostree-simplified-installer":

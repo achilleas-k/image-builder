@@ -1,0 +1,23 @@
+---
+names: [pxe-tar-xz]
+filename: pxe.tar.xz
+compression: xz
+mime_type: application/x-tar
+exports: [xz]
+bootable: true
+function: pxe-tar
+
+content:
+  rpms:
+    sets:
+      os:
+        include:
+          - "bash"
+          - "coreutils"
+          - "dracut-live"
+          - "dracut-network"
+          - "dracut-config-generic"
+          # gawk provides /usr/bin/awk which is a runtime dependency of
+          # dracut's net-lib module. Without it, dracut fails to build the
+          # initramfs with network support.
+          - "gawk"
