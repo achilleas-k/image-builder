@@ -8,6 +8,7 @@ import (
 
 	"github.com/osbuild/image-builder/internal/common"
 	"github.com/osbuild/image-builder/pkg/arch"
+	"github.com/osbuild/image-builder/pkg/customizations/fsnode"
 	"github.com/osbuild/image-builder/pkg/datasizes"
 	"github.com/osbuild/image-builder/pkg/disk"
 	"github.com/osbuild/image-builder/pkg/distro"
@@ -25,6 +26,7 @@ type BuildConfig struct {
 	Bootable     bool               `yaml:"bootable,omitempty"`
 	DefaultSize  datasizes.Size     `yaml:"default_size,omitempty"`
 	Exports      []string           `yaml:"exports,omitempty"`
+	Compression  string             `yaml:"compression,omitempty"` // Does this belong under a section?
 	Blueprint    BlueprintConfig    `yaml:"blueprint,omitempty"`
 	Content      ContentConfig      `yaml:"content,omitempty"`
 	System       SystemConfig       `yaml:"system,omitempty"`
@@ -50,6 +52,7 @@ type BlueprintConfig struct {
 type ContentConfig struct {
 	RPMs   RPMsConfig         `yaml:"rpms,omitempty"`
 	OSTree OSTreeCommitConfig `yaml:"ostree,omitempty"`
+	Files  []*fsnode.File     `yaml:"files,omitempty"`
 }
 
 type RPMsConfig struct {
@@ -631,7 +634,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 	case "ostree-commit":
 		imageFunction = ostreeCommitImage
 	case "tar":
-		fallthrough
+		imageFunction = tarImage
 	case "pxe-tar":
 		fallthrough
 	case "ostree-installer":
@@ -654,6 +657,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		bootable:               config.Bootable,
 		defaultSize:            config.DefaultSize,
 		exports:                config.Exports,
+		compression:            config.Compression,
 		requiredPartitionSizes: config.Partitioning.RequiredPartitionSizes,
 		partitionTable:         &pt,
 		isoLabel:               config.ISO.Label,
@@ -692,6 +696,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 			LockRootUser:              &config.System.RootUser.Lock,
 			OSTreeConfSysrootReadOnly: &config.System.OSTree.Sysroot.ReadOnly,
 			BootupdGenMetadata:        &config.System.Bootupd.GenerateMetadata,
+			Files:                     config.Content.Files,
 		},
 		installerConfig: distro.InstallerConfig{
 			EnabledAnacondaModules:  config.Installer.Anaconda.EnabledModules,

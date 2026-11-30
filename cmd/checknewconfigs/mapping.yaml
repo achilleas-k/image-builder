@@ -136,3 +136,9 @@
     - platform/x86_64-base.yaml
     - common/iot-services.yaml
     - type/iot-commit.yaml
+- arch: x86_64
+  distro: fedora-44
+  imagetype: generic-wsl
+  layers:
+    - distro/fedora.yaml
+    - type/wsl.yaml

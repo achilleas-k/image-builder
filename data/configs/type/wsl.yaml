@@ -1,0 +1,69 @@
+---
+names: [generic-wsl, wsl]
+filename: image.wsl
+mime_type: application/x-tar
+compression: xz
+exports: [xz]
+function: tar
+
+
+system:
+  security:
+    selinux:
+      disabled: true  # stupid option - use "policy" instead and empty option means disabled
+  time:
+    timezone: "Etc/UTC"
+
+content:
+  files:
+    - path: "/etc/default/locale"
+      data: |
+        LANG=C.UTF-8
+  rpms:
+    options:
+      exclude_docs: true
+    sets:
+      os:
+        include:
+          - "bash"
+          - "coreutils"
+          - "yum"
+          - "dnf"
+          - "fedora-release-container"
+          - "glibc-minimal-langpack"
+          - "rootfiles"
+          - "rpm"
+          - "shadow-utils"  # the oobe needs to be able to call adduser
+          - "sudo"
+          - "systemd"  # the oobe needs to be able to check services
+          - "tar"
+          - "util-linux-core"
+          - "vim-minimal"
+          - "wsl-setup"
+        exclude:
+          - "crypto-policies-scripts"
+          - "deltarpm"
+          - "dosfstools"
+          - "elfutils-debuginfod-client"
+          - "fuse-libs"
+          - "gawk-all-langpacks"
+          - "glibc-gconv-extra"
+          - "glibc-langpack-en"
+          - "gnupg2-smime"
+          - "grubby"
+          - "kernel-core"
+          - "kernel-debug-core"
+          - "kernel"
+          - "langpacks-en_GB"
+          - "langpacks-en"
+          - "libxcrypt-compat"
+          - "nano"
+          - "openssl-pkcs11"
+          - "pinentry"
+          - "python3-unbound"
+          - "shared-mime-info"
+          - "sssd-client"
+          - "sudo-python-plugin"
+          - "trousers"
+          - "whois-nls"
+          - "xkeyboard-config"
