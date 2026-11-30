@@ -217,20 +217,20 @@ func main() {
 		config, err := defs.Load(mapping.layers...)
 		check(err)
 
-		fedora, err := defs.New(mapping.distro)
+		d, err := defs.New(mapping.distro)
 		check(err)
 
-		x86, err := fedora.GetArch(mapping.arch)
+		a, err := d.GetArch(mapping.arch)
 		check(err)
 
-		qcow2, err := x86.GetImageType(mapping.imageType)
+		it, err := a.GetImageType(mapping.imageType)
 		check(err)
 
-		converted, err := defs.ImageTypeFromConfig(config, qcow2)
+		converted, err := defs.ImageTypeFromConfig(config, it)
 		check(err)
 
 		basename := fmt.Sprintf("%s-%s-%s", mapping.distro, mapping.arch, mapping.imageType)
-		compare(doManifest(converted), doManifest(qcow2), basename)
+		compare(doManifest(converted), doManifest(it), basename)
 	}
 }
 
