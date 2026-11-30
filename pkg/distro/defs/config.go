@@ -599,6 +599,18 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		imageFunction = ostreeDiskImage
 	case "network-installer":
 		imageFunction = networkInstallerImage
+	case "ostree-commit":
+		fallthrough
+	case "ostree-container":
+		fallthrough
+	case "ostree-installer":
+		fallthrough
+	case "ostree-simplified-installer":
+		fallthrough
+	case "tar":
+		fallthrough
+	case "pxe-tar":
+		fallthrough
 	default:
 		return nil, fmt.Errorf("unhandled image function name: %s", config.FunctionName)
 	}
