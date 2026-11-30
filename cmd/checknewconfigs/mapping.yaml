@@ -148,3 +148,25 @@
   layers:
     - distro/fedora.yaml
     - type/pxe-tar.yaml
+- arch: x86_64
+  distro: fedora-44
+  imagetype: iot-installer
+  layers:
+    - distro/fedora.yaml
+    - platform/x86_64-iso.yaml
+
+    # I guess this is the point where we need an el-image-installer.yaml
+    # I wonder, though, when we're done with these splits, if we will end up
+    # with:
+    # 1. image-installer.yaml
+    # 2. image-installer-el.yaml
+    # 3. image-installer-fedora.yaml
+    #
+    # Actually, it's looking more like we're going to end up with:
+    # 1. installer.yaml
+    # 2. installer-el.yaml
+    # 3. installer-fedora.yaml
+    # 4. image-installer.yaml
+    #
+    # Where, one can layer 1, 3, and 4 to get a fedora image installer.
+    - type/iot-installer.yaml

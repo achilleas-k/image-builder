@@ -1,0 +1,135 @@
+---
+names: [iot-installer, fedora-iot-installer]
+filename: installer.iso
+mime_type: application/x-iso9660-image
+exports: [bootiso]
+function: ostree-installer
+
+system:
+  locale: "en_US.UTF-8"  # override distro default
+
+# dedupe this into a fedora-44-iot.yaml to be shared with all the other ostree delivery images
+content:
+  ostree:
+    name: "fedora-iot"
+    remote_name: "fedora-iot"
+    ref: "fedora/44/x86_64/iot"
+    url: "mirrorlist=https://ostree.fedoraproject.org/iot/mirrorlist"
+
+iso:
+  rootfs:
+    type: "squashfs"
+    excludes:
+      - "boot/efi/.*"
+      - "boot/grub2/.*"
+      - "boot/config-.*"
+      - "boot/initramfs-.*"
+      - "boot/loader/.*"
+      - "boot/symvers-.*"
+      - "boot/System.map-.*"
+      - "usr/lib/sysimage/rpm/.*"
+      - "var/lib/rpm/.*"
+      - "var/lib/yum/.*"
+      - "var/lib/dnf/.*"
+  preparer: "image-builder - https://osbuild.org/"
+  publisher: "Fedora Project"
+  label: "Fedora-44-IoT-x86_64"  # oh no, arch!
+
+installer:
+  anaconda:
+    variant: "IoT"
+    enabled_modules:
+      - "org.fedoraproject.Anaconda.Modules.Localization"
+      - "org.fedoraproject.Anaconda.Modules.Network"
+      - "org.fedoraproject.Anaconda.Modules.Payloads"
+      - "org.fedoraproject.Anaconda.Modules.Runtime"
+      - "org.fedoraproject.Anaconda.Modules.Security"
+      - "org.fedoraproject.Anaconda.Modules.Services"
+      - "org.fedoraproject.Anaconda.Modules.Storage"
+      - "org.fedoraproject.Anaconda.Modules.Timezone"
+      - "org.fedoraproject.Anaconda.Modules.Users"
+  lorax:
+    logos_package: fedora-logos
+    release_package: fedora-release
+    template_package: lorax-templates-generic
+    templates:
+      - path: 99-generic/runtime-postinstall.tmpl
+      - path: 99-generic/runtime-cleanup.tmpl
+        after_dracut: true
+  dracut:
+    add_modules:
+      - net-lib
+      - dbus-broker
+
+  rpms:
+    options:
+      install_weak_deps: true
+    sets:
+      # override package sets from x86_64-iso that we don't want
+      syslinux:
+        include:
+      memtest:
+        include:
+
+      # base package set
+      installer:
+        include:
+          - anaconda
+          - anaconda-dracut
+          - anaconda-install-img-deps
+          - audit
+          - bridge-utils
+          - bzip2
+          - cryptsetup
+          - default-fonts-other-sans
+          - ethtool
+          - glibc-all-langpacks
+          - google-noto-sans-cjk-fonts
+          - grubby
+          - hdparm
+          - initscripts
+          - ipmitool
+          - kernel
+          - kernel-modules-extra
+          - mt-st
+          - net-tools
+          - nfs-utils
+          - nmap-ncat
+          - nss-tools
+          - openssh-clients
+          - openssh-server
+          - pigz
+          - plymouth
+          - prefixdevname
+          - rdma-core
+          - rng-tools
+          - rsyslog
+          - selinux-policy-targeted
+          - usbutils
+          - volume_key
+          - xfsdump
+
+          # Debugging, bug reporting, and accessibility tools.
+          - fpaste
+          - gdb-gdbserver
+          - python3-pyatspi
+
+          # Editors, network and disk tools, system diagnostics, and SPICE guest integration.
+          - bind-utils
+          - dump
+          - ftp
+          - gdisk
+          - hexedit
+          - less
+          - mtr
+          - nano-default-editor
+          - sg3_utils
+          - spice-vdagent
+          - strace
+          - vconfig
+          - vim-minimal
+          - wget2-wget
+
+          - fedora-release-iot
+
+          - dmidecode
