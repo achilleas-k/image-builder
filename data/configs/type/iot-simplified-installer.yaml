@@ -1,0 +1,148 @@
+---
+names: [iot-simplified-installer]
+filename: simplified-installer.iso
+mime_type: application/x-iso9660-image
+exports: [bootiso]
+function: ostree-simplified-installer
+default_size: 10 GiB
+bootable: true
+
+system:
+  # locale: "C.UTF-8"  # override distro default
+  kernel_options:
+    - rw
+    - coreos.no_persist_ip
+  systemd:
+    default_target: "multi-user.target"
+  keyboard:
+    keymap: "us"
+  ignition:
+    platform: "metal"
+  root_user:
+    lock: true
+  ostree:
+    sysroot:
+      readonly: true
+
+# dedupe this into a fedora-44-iot.yaml to be shared with all the other ostree delivery images
+content:
+  ostree:
+    name: "fedora"
+    remote_name: "fedora-iot"
+    ref: "fedora/44/aarch64/iot"
+    url: "mirrorlist=https://ostree.fedoraproject.org/iot/mirrorlist"
+
+iso:
+  rootfs:
+    type: "squashfs"
+    excludes:
+      - "boot/efi/.*"
+      - "boot/grub2/.*"
+      - "boot/config-.*"
+      - "boot/initramfs-.*"
+      - "boot/loader/.*"
+      - "boot/symvers-.*"
+      - "boot/System.map-.*"
+      - "usr/lib/sysimage/rpm/.*"
+      - "var/lib/rpm/.*"
+      - "var/lib/yum/.*"
+      - "var/lib/dnf/.*"
+  label: "Fedora-44-IoT-aarch64"  # oh no, arch!
+
+installer:
+  anaconda:
+    variant: "IoT"
+    enabled_modules:
+      - "org.fedoraproject.Anaconda.Modules.Localization"
+      - "org.fedoraproject.Anaconda.Modules.Network"
+      - "org.fedoraproject.Anaconda.Modules.Payloads"
+      - "org.fedoraproject.Anaconda.Modules.Runtime"
+      - "org.fedoraproject.Anaconda.Modules.Storage"
+      - "org.fedoraproject.Anaconda.Modules.Timezone"
+      - "org.fedoraproject.Anaconda.Modules.Users"
+  lorax:
+    logos_package: fedora-logos
+    release_package: fedora-release
+    template_package: lorax-templates-generic
+    templates:
+      - path: 99-generic/runtime-postinstall.tmpl
+      - path: 99-generic/runtime-cleanup.tmpl
+        after_dracut: true
+  dracut:
+    add_modules:
+      - net-lib
+      - dbus-broker
+
+  rpms:
+    options:
+      install_weak_deps: true
+    sets:
+      # override package sets from x86_64-iso that we don't want
+      syslinux:
+        include:
+
+      # base package set
+      installer:
+        include:
+          - "anaconda-dracut"
+          - "atheros-firmware"
+          - "attr"
+          - "basesystem"
+          - "binutils"
+          - "brcmfmac-firmware"
+          - "bsdtar"
+          - "clevis-dracut"
+          - "clevis-luks"
+          - "cloud-utils-growpart"
+          - "coreos-installer"
+          - "coreos-installer-dracut"
+          - "coreutils"
+          - "curl"
+          - "device-mapper-multipath"
+          - "dosfstools"
+          - "dracut-config-generic"
+          - "dracut-live"
+          - "dracut-network"
+          - "e2fsprogs"
+          - "fcoe-utils"
+          - "fdo-init"
+          - "fedora-logos"
+          - "gdisk"
+          - "gzip"
+          - "hostname"
+          - "ima-evm-utils"
+          - "iproute"
+          - "iptables"
+          - "iputils"
+          - "iscsi-initiator-utils"
+          - "iwlwifi-dvm-firmware"
+          - "iwlwifi-mvm-firmware"
+          - "kernel"
+          - "keyutils"
+          - "less"
+          - "linux-firmware"
+          - "lldpad"
+          - "lvm2"
+          - "mdadm"
+          - "nfs-utils"
+          - "nss-softokn"
+          - "openssh-clients"
+          - "ostree"
+          - "plymouth"
+          - "policycoreutils"
+          - "policycoreutils-python-utils"
+          - "procps-ng"
+          - "realtek-firmware"
+          - "rng-tools"
+          - "rootfiles"
+          - "rpcbind"
+          - "selinux-policy-targeted"
+          - "setools-console"
+          - "shadow-utils"  # includes passwd
+          - "sudo"
+          - "systemd"
+          - "tar"
+          - "traceroute"
+          - "util-linux"
+          - "xfsprogs"
+          - "xz"

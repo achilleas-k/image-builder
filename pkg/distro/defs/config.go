@@ -640,7 +640,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 	case "ostree-installer":
 		imageFunction = ostreeInstallerImage
 	case "ostree-simplified-installer":
-		fallthrough
+		imageFunction = ostreeSimplifiedInstallerImage
 	case "ostree-container":
 		fallthrough
 	default:

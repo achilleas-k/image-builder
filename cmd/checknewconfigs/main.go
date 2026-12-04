@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/osbuild/blueprint/pkg/blueprint"
 	"github.com/osbuild/image-builder/internal/common"
@@ -100,6 +101,12 @@ func doManifest(imgType distro.ImageType) manifest.OSBuildManifest {
 			Name:     "example",
 			BaseURLs: []string{"https://example.org/repo"},
 		},
+	}
+
+	if strings.Contains(imgType.Name(), "simplified") {
+		bp.Customizations = &blueprint.Customizations{
+			InstallationDevice: "/dev/null",
+		}
 	}
 
 	mf, _, err := imgType.Manifest(bp, options, repos, common.ToPtr(int64(99)))

@@ -187,3 +187,13 @@
     #
     # Where, one can layer 1, 3, and 4 to get a fedora image installer.
     - type/iot-installer.yaml
+
+- arch: aarch64
+  distro: fedora-44
+  imagetype: iot-simplified-installer
+  layers:
+    - distro/fedora.yaml
+    - platform/aarch64-iso.yaml
+    - common/iot-luks-pt-aarch64.yaml
+    - type/iot-qcow2.yaml
+    - type/iot-simplified-installer.yaml
