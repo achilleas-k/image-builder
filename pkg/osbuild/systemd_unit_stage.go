@@ -5,18 +5,18 @@ import (
 	"regexp"
 )
 
-type unitType string
+type SystemdUnitType string
 
 const (
-	SystemUnitType unitType = "system"
-	GlobalUnitType unitType = "global"
+	SystemUnitType SystemdUnitType = "system"
+	GlobalUnitType SystemdUnitType = "global"
 )
 
 type SystemdUnitStageOptions struct {
 	Unit     string                   `json:"unit" yaml:"unit"`
 	Dropin   string                   `json:"dropin" yaml:"dropin"`
 	Config   SystemdServiceUnitDropin `json:"config" yaml:"config"`
-	UnitType unitType                 `json:"unit-type,omitempty" yaml:"unit-type,omitempty"`
+	UnitType SystemdUnitType          `json:"unit-type,omitempty" yaml:"unit-type,omitempty"`
 }
 
 func (SystemdUnitStageOptions) isStageOptions() {}

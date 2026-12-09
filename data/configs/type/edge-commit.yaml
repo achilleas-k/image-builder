@@ -1,0 +1,150 @@
+---
+names: [edge-commit]
+filename: commit.tar
+mime_type: application/x-tar
+bootable: false
+exports: [commit-archive]
+function: ostree-commit
+
+system:
+  kernel_options:
+    - rw
+    - coreos.no_persist_ip
+  systemd:
+    machine_id:
+      first_boot: ""  # unset distro default
+
+    dropins:
+      - unit: "grub-boot-success.timer"
+        dropin: "10-disable-if-greenboot.conf"
+        type: "global"
+        config:
+          unit:
+            condition_path_exists: "!/usr/libexec/greenboot/greenboot"
+
+
+  ignition:
+    platform: "qemu"
+
+  bootupd:
+    generate_metadata: true
+
+  network:
+    enabled: true
+    no_zero_conf: true
+
+
+content:
+  ostree:
+    # NOTE: perhaps we should separate the two refs:
+    # 1. The ref of the ostree commit to pull for content (see iot-qcow2.yaml)
+    #    which makes sense to be here
+    # 2. The ref of the ostree commit being built (like in this file), which
+    #    might make more sense as a top-level option, like the filename
+    ref: "centos/9/x86_64/edge"
+  rpms:
+    sets:
+      eula:
+        include:
+      os:
+        include:
+          - "redhat-release"
+          - "glibc"
+          - "glibc-minimal-langpack"
+          - "nss-altfiles"
+          - "dracut-config-generic"
+          - "dracut-network"
+          - "basesystem"
+          - "bash"
+          - "platform-python"
+          - "shadow-utils"
+          - "chrony"
+          - "setup"
+          - "shadow-utils"
+          - "sudo"
+          - "systemd"
+          - "coreutils"
+          - "util-linux"
+          - "curl"
+          - "vim-minimal"
+          - "rpm"
+          - "rpm-ostree"
+          - "polkit"
+          - "lvm2"
+          - "cryptsetup"
+          - "pinentry"
+          - "e2fsprogs"
+          - "dosfstools"
+          - "keyutils"
+          - "gnupg2"
+          - "attr"
+          - "xz"
+          - "gzip"
+          - "firewalld"
+          - "iptables"
+          - "NetworkManager"
+          - "NetworkManager-wifi"
+          - "NetworkManager-wwan"
+          - "wpa_supplicant"
+          - "traceroute"
+          - "hostname"
+          - "iproute"
+          - "iputils"
+          - "openssh-clients"
+          - "procps-ng"
+          - "rootfiles"
+          - "openssh-server"
+          - "passwd"
+          - "policycoreutils"
+          - "policycoreutils-python-utils"
+          - "selinux-policy-targeted"
+          - "setools-console"
+          - "less"
+          - "tar"
+          - "rsync"
+          - "usbguard"
+          - "bash-completion"
+          - "tmux"
+          - "ima-evm-utils"
+          - "audit"
+          - "podman"
+          # required for cni networks but not a hard dependency of podman >= 4.2.0 (rhbz#2123210)
+          - "containernetworking-plugins"
+          - "container-selinux"
+          - "skopeo"
+          - "criu"
+          - "slirp4netns"
+          - "fuse-overlayfs"
+          - "clevis"
+          - "clevis-dracut"
+          - "clevis-luks"
+          - "greenboot"
+          - "greenboot-default-health-checks"
+          - "fdo-client"
+          - "fdo-owner-cli"
+          - "sos"
+
+          # the following should be in an x86_64-specific file
+          - "grub2"
+          - "grub2-efi-x64"
+          - "efibootmgr"
+          - "shim-x64"
+          - "microcode_ctl"
+          - "iwl1000-firmware"
+          - "iwl100-firmware"
+          - "iwl105-firmware"
+          - "iwl135-firmware"
+          - "iwl2000-firmware"
+          - "iwl2030-firmware"
+          - "iwl3160-firmware"
+          - "iwl5000-firmware"
+          - "iwl5150-firmware"
+          - "iwl6050-firmware"
+          - "iwl7260-firmware"
+
+          # 9.2+
+          - "ignition"
+          - "ignition-edge"
+          - "ssh-key-dir"
+        exclude:
+          - "rng-tools"

@@ -197,3 +197,22 @@
     - common/iot-luks-pt-aarch64.yaml
     - type/iot-qcow2.yaml
     - type/iot-simplified-installer.yaml
+
+- arch: x86_64
+  distro: centos-9
+  imagetype: edge-commit
+  layers:
+    - distro/centos-9.yaml
+    - platform/x86_64-base.yaml
+    - common/edge-services.yaml
+    - type/edge-commit.yaml
+
+- arch: x86_64
+  distro: centos-9
+  imagetype: edge-container
+  layers:
+    - distro/centos-9.yaml
+    - platform/x86_64-base.yaml
+    - common/edge-services.yaml
+    - type/edge-commit.yaml
+    - type/edge-container.yaml

@@ -1,0 +1,49 @@
+---
+names: [edge-commit]
+filename: container.oci.tar
+mime_type: application/x-tar
+bootable: false
+exports: [commit-archive]
+function: ostree-container
+
+system:
+  kernel_options:
+    - rw
+    - coreos.no_persist_ip
+  systemd:
+    machine_id:
+      first_boot: ""  # unset distro default
+
+    dropins:
+      - unit: "grub-boot-success.timer"
+        dropin: "10-disable-if-greenboot.conf"
+        type: "global"
+        config:
+          unit:
+            condition_path_exists: "!/usr/libexec/greenboot/greenboot"
+
+  ignition:
+    platform: "qemu"
+
+  bootupd:
+    generate_metadata: true
+
+  network:
+    enabled: true
+    no_zero_conf: true
+
+  # WAY too specific
+  # We need to find a good way to configure containers and nginx a bit more
+  # generically
+  ostree_server:
+    port: "8080"
+    config_path: "/etc/nginx.conf"
+
+  oci:
+    archive:
+      cmd:
+        - "nginx"
+        - "-c"
+        - "/etc/nginx.conf"
+      exposed_ports:
+        - "8080"

@@ -9,6 +9,8 @@ import (
 	"github.com/osbuild/image-builder/internal/common"
 	"github.com/osbuild/image-builder/pkg/arch"
 	"github.com/osbuild/image-builder/pkg/customizations/fsnode"
+	"github.com/osbuild/image-builder/pkg/customizations/oci"
+	"github.com/osbuild/image-builder/pkg/customizations/ostreeserver"
 	"github.com/osbuild/image-builder/pkg/datasizes"
 	"github.com/osbuild/image-builder/pkg/disk"
 	"github.com/osbuild/image-builder/pkg/distro"
@@ -93,6 +95,11 @@ type SystemConfig struct {
 	RootUser            RootUserConfig   `yaml:"root_user,omitempty"`
 	OSTree              OSTreeConfig     `yaml:"ostree,omitempty"`
 	Bootupd             BootupdConfig    `yaml:"bootupd,omitempty"` // NOTE: move under bootloader?
+
+	// NOTE: the following options, ostree_server and oci, need a lot of work
+	// to be a bit more generic
+	OSTreeServer OSTreeServerConfig `yaml:"ostree_server,omitempty"`
+	OCI          OCIConfig          `yaml:"oci,omitempty"`
 }
 
 type PartitioningConfig struct {
@@ -463,19 +470,22 @@ func (dropins SystemdDropins) stageOptions() []*osbuild.SystemdUnitStageOptions 
 type SystemdDropin struct {
 	Unit   string              `yaml:"unit,omitempty"`
 	Dropin string              `yaml:"dropin,omitempty"`
+	Type   string              `yaml:"type,omitempty"`
 	Config SystemdDropinConfig `yaml:"config,omitempty"`
 }
 
 func (dropin SystemdDropin) stageOptions() *osbuild.SystemdUnitStageOptions {
 	return &osbuild.SystemdUnitStageOptions{
-		Unit:   dropin.Unit,
-		Dropin: dropin.Dropin,
-		Config: dropin.Config.stageOptions(),
+		Unit:     dropin.Unit,
+		Dropin:   dropin.Dropin,
+		UnitType: osbuild.SystemdUnitType(dropin.Type),
+		Config:   dropin.Config.stageOptions(),
 	}
 }
 
 type SystemdDropinConfig struct {
 	Service SystemdDropinService `yaml:"service,omitempty"`
+	Unit    SystemdDropinUnit    `yaml:"unit,omitempty"`
 }
 
 func (cfg SystemdDropinConfig) stageOptions() osbuild.SystemdServiceUnitDropin {
@@ -486,15 +496,34 @@ func (cfg SystemdDropinConfig) stageOptions() osbuild.SystemdServiceUnitDropin {
 			vars[idx] = osbuild.EnvironmentVariable(v)
 		}
 	}
+
+	var service *osbuild.SystemdUnitServiceSection
+	if len(vars)+len(cfg.Service.EnvironmentFile) > 0 {
+		service = &osbuild.SystemdUnitServiceSection{
+			Environment:     vars,
+			EnvironmentFile: cfg.Service.EnvironmentFile,
+		}
+	}
+
+	var unit *osbuild.SystemdUnitSection
+	if len(cfg.Unit.ConditionPathExists) > 0 {
+		unit = &osbuild.SystemdUnitSection{
+			FileExists: cfg.Unit.ConditionPathExists,
+		}
+	}
 	return osbuild.SystemdServiceUnitDropin{
-		Service: &osbuild.SystemdUnitServiceSection{
-			Environment: vars,
-		},
+		Service: service,
+		Unit:    unit,
 	}
 }
 
 type SystemdDropinService struct {
-	Environment []KeyValue `yaml:"environment,omitempty"`
+	Environment     []KeyValue `yaml:"environment,omitempty"`
+	EnvironmentFile []string   `yaml:"environment_file,omitempty"`
+}
+
+type SystemdDropinUnit struct {
+	ConditionPathExists string `yaml:"condition_path_exists,omitempty"`
 }
 
 type SystemdPresets []SystemdPreset
@@ -565,6 +594,20 @@ type OSTreeSysrootConfig struct {
 
 type BootupdConfig struct {
 	GenerateMetadata bool `yaml:"generate_metadata,omitempty"`
+}
+
+type OSTreeServerConfig struct {
+	Port       string `yaml:"port,omitempty"`
+	ConfigPath string `yaml:"config_path,omitempty"`
+}
+
+type OCIConfig struct {
+	Archive OCIArchiveConfig `yaml:"archive,omitempty"`
+}
+
+type OCIArchiveConfig struct {
+	Command      []string `yaml:"cmd,omitempty"`
+	ExposedPorts []string `yaml:"exposed_ports,omitempty"`
 }
 
 type KeyValue struct {
@@ -642,7 +685,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 	case "ostree-simplified-installer":
 		imageFunction = ostreeSimplifiedInstallerImage
 	case "ostree-container":
-		fallthrough
+		imageFunction = ostreeContainerImage
 	case "bootable-container":
 		fallthrough
 	default:
@@ -699,6 +742,16 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 			OSTreeConfSysrootReadOnly: &config.System.OSTree.Sysroot.ReadOnly,
 			BootupdGenMetadata:        &config.System.Bootupd.GenerateMetadata,
 			Files:                     config.Content.Files,
+			OSTreeServer: &ostreeserver.OSTreeServer{
+				Port:       config.System.OSTreeServer.Port,
+				ConfigPath: config.System.OSTreeServer.ConfigPath,
+			},
+			OCI: &oci.OCI{
+				Archive: &oci.OCIArchiveConfig{
+					Cmd:          config.System.OCI.Archive.Command,
+					ExposedPorts: config.System.OCI.Archive.ExposedPorts,
+				},
+			},
 		},
 		installerConfig: distro.InstallerConfig{
 			EnabledAnacondaModules:  config.Installer.Anaconda.EnabledModules,

@@ -1,0 +1,11 @@
+---
+system:
+  systemd:
+    services:
+      enable:
+        - "NetworkManager.service"
+        - "firewalld.service"
+        - "sshd.service"
+        - "fdo-client-linuxapp.service"
+        - "ignition-firstboot-complete.service"
+        - "coreos-ignition-write-issues.service"

@@ -1,0 +1,24 @@
+---
+distribution_name: "centos"
+depsolver: "dnf"  # osbuild-depsolve-dnf
+package_manager: "rpm"
+uefi_vendor: "redhat"
+
+system:
+  locale: "C.UTF-8"
+  default_kernel: "kernel"
+  update_default_kernel: true
+  time:
+    timezone: "America/New_York"
+  security:
+    compliance:
+      default_datastream: "/usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml"
+
+content:
+  rpms:
+    options:
+      install_weak_deps: true
+    sets:
+      eula:
+        include:
+          - "redhat-release-eula"

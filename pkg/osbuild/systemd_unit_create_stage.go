@@ -107,7 +107,7 @@ type SystemdUnit struct {
 
 type SystemdUnitCreateStageOptions struct {
 	Filename string          `json:"filename" yaml:"filename"`
-	UnitType unitType        `json:"unit-type,omitempty" yaml:"unit-type,omitempty"` // unitType defined in ./systemd_unit_stage.go
+	UnitType SystemdUnitType `json:"unit-type,omitempty" yaml:"unit-type,omitempty"` // unitType defined in ./systemd_unit_stage.go
 	UnitPath SystemdUnitPath `json:"unit-path,omitempty" yaml:"unit-path,omitempty"`
 	Config   SystemdUnit     `json:"config" yaml:"config"`
 }
