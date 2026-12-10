@@ -642,7 +642,17 @@ func Load(paths ...string) (BuildConfig, error) {
 
 // ImageTypeFromConfig is a temporary conversion function for verifying image configuration parity.
 func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distro.ImageType, error) {
-	bf := borrowFrom.(*imageType)
+	var plat platform.Platform
+	var distroArch *architecture
+
+	switch bf := borrowFrom.(type) {
+	case *imageType:
+		plat = bf.platform
+		distroArch = bf.arch
+	case *bootcImageType:
+		// no platform needed
+		distroArch = bf.arch
+	}
 
 	pt := config.Partitioning.PartitionTable
 	packageSets := make(map[string]rpmmd.PackageSet, len(config.Content.RPMs.Sets)+len(config.Installer.RPMs.Sets))
@@ -686,6 +696,20 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		imageFunction = ostreeSimplifiedInstallerImage
 	case "ostree-container":
 		imageFunction = ostreeContainerImage
+
+	// the bootc stuff
+	case "bootc_legacy_iso":
+		fallthrough
+	case "bootc_iso":
+		fallthrough
+	case "bootc_generic_iso":
+		fallthrough
+	case "bootc_ostree_iso":
+		fallthrough
+	case "bootc_disk":
+		fallthrough
+	case "pxe_tar":
+		fallthrough
 	default:
 		return nil, fmt.Errorf("unhandled image function name: %s", config.FunctionName)
 	}
@@ -694,7 +718,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 	it := imageType{
 		name:                   config.Names[0],
 		nameAliases:            config.Names[1:],
-		arch:                   bf.arch,
+		arch:                   distroArch,
 		filename:               config.Filename,
 		mimeType:               config.MIMEType,
 		bootable:               config.Bootable,
@@ -792,7 +816,7 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		},
 		ostreeRef: config.Content.OSTree.Ref, // dupe
 
-		platform: bf.platform,
+		platform: plat,
 
 		blueprint: blueprintOptions{
 			// The blueprint contains a few fields that are essentially

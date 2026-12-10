@@ -10,6 +10,8 @@ import (
 
 	"github.com/osbuild/blueprint/pkg/blueprint"
 	"github.com/osbuild/image-builder/internal/common"
+	"github.com/osbuild/image-builder/pkg/bib/osinfo"
+	"github.com/osbuild/image-builder/pkg/bootc"
 	"github.com/osbuild/image-builder/pkg/distro"
 	"github.com/osbuild/image-builder/pkg/distro/defs"
 	"github.com/osbuild/image-builder/pkg/manifest"
@@ -76,8 +78,28 @@ func main() {
 		config, err := defs.Load(mapping.Layers...)
 		check(err)
 
-		d, err := defs.New(mapping.Distro)
-		check(err)
+		var d distro.Distro
+		if mapping.Distro == "bootc" {
+			// do special bootc stuff
+			info := bootc.Info{
+				Imgref:        "example.org/containers/image-builder:layered-definitions",
+				ImageID:       "702e8d07f7bed650d7bf7a99e4cfe7dc97eb9432a897c66975dcf383d950ece5",
+				Arch:          mapping.Arch,
+				DefaultRootFs: "ext4",
+				Size:          1073741824,
+				OSInfo: &osinfo.Info{
+					OSRelease: osinfo.OSRelease{
+						ID:        "centos",
+						VersionID: "10",
+					},
+				},
+			}
+			d, err = defs.NewBootc("bootc", &info)
+			check(err)
+		} else {
+			d, err = defs.New(mapping.Distro)
+			check(err)
+		}
 
 		a, err := d.GetArch(mapping.Arch)
 		check(err)
