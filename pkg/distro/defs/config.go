@@ -686,8 +686,6 @@ func ImageTypeFromConfig(config BuildConfig, borrowFrom distro.ImageType) (distr
 		imageFunction = ostreeSimplifiedInstallerImage
 	case "ostree-container":
 		imageFunction = ostreeContainerImage
-	case "bootable-container":
-		fallthrough
 	default:
 		return nil, fmt.Errorf("unhandled image function name: %s", config.FunctionName)
 	}
