@@ -280,7 +280,6 @@ type CloudInitConfig struct {
 }
 
 type CloudInitConfigSystemInfo struct {
-	Name        string                      `yaml:"name,omitempty"`
 	DefaultUser *CloudInitConfigDefaultUser `yaml:"default_user,omitempty"`
 }
 
