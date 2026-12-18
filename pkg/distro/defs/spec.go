@@ -227,6 +227,10 @@ type KeyboardConfig struct {
 	Layouts []string `yaml:"layouts,omitempty"`
 }
 
+func (c KeyboardConfig) Unset() bool {
+	return c.Keymap == "" && len(c.Layouts) == 0
+}
+
 type TimeConfig struct {
 	Timezone   string     `yaml:"timezone,omitempty"`
 	NTPServers NTPServers `yaml:"ntp_servers,omitempty"`
