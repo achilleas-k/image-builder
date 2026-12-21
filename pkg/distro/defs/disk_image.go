@@ -3,6 +3,7 @@ package defs
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"github.com/osbuild/image-builder/internal/common"
 	"github.com/osbuild/image-builder/pkg/container"
@@ -28,6 +29,12 @@ func diskPipelinesFromSpec(spec ImageSpec) (manifest.Manifest, error) {
 	p := platform.Data{}
 	osPipeline := manifest.NewOS(buildPipeline, &p, nil)
 	osPipeline.PartitionTable = &spec.Partitioning.PartitionTable // TODO: clone the PT
+	osPipeline.OSCustomizations = manifest.OSCustomizations{
+		Firewall: &osbuild.FirewallStageOptions{
+			Ports:           []string{"22/tcp", "53/udp"},
+			EnabledServices: []string{"cockpit"},
+		},
+	}
 
 	newOsPipeline := NewOSPipeline(spec)
 	newOsPipeline.build = &buildPipeline
@@ -286,10 +293,24 @@ func (p NewOS) Serialize() (osbuild.Pipeline, error) {
 	// 	}
 	// }
 
-	// TODO: add Firewall to ImageSpec
-	// if spec.System.Network.Firewall != nil {
-	// 	pipeline.AddStage(osbuild.NewFirewallStage(...))
-	// }
+	if fw := spec.System.Network.Firewall; !fw.Unset() {
+		stageOptions := osbuild.FirewallStageOptions{
+			Ports:            slices.Clone(fw.Ports),
+			EnabledServices:  slices.Clone(fw.EnabledServices),
+			DisabledServices: slices.Clone(fw.DisabledServices),
+			DefaultZone:      fw.DefaultZone,
+		}
+		if len(fw.Zones) > 0 {
+			stageOptions.Zones = make([]osbuild.FirewallZone, len(fw.Zones))
+			for idx, zone := range fw.Zones {
+				stageOptions.Zones[idx] = osbuild.FirewallZone{
+					Name:    zone.Name,
+					Sources: slices.Clone(zone.Sources),
+				}
+			}
+		}
+		pipeline.AddStage(osbuild.NewFirewallStage(&stageOptions))
+	}
 
 	if sysconfigOptions := makeSysconfigOptions(spec); sysconfigOptions != nil {
 		pipeline.AddStage(osbuild.NewSysconfigStage(sysconfigOptions))
