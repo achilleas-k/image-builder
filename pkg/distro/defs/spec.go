@@ -357,8 +357,16 @@ type SystemdDropinService struct {
 	EnvironmentFile []string   `yaml:"environment_file,omitempty"`
 }
 
+func (sds SystemdDropinService) Unset() bool {
+	return len(sds.Environment) == 0 && len(sds.EnvironmentFile) == 0
+}
+
 type SystemdDropinUnit struct {
 	ConditionPathExists string `yaml:"condition_path_exists,omitempty"`
+}
+
+func (sdu SystemdDropinUnit) Unset() bool {
+	return sdu.ConditionPathExists == ""
 }
 
 type SystemdPresets []SystemdPreset

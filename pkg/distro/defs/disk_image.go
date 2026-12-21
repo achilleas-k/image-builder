@@ -369,6 +369,46 @@ func (p NewOS) Serialize() (osbuild.Pipeline, error) {
 		pipeline.AddStage(osbuild.NewModprobeStage(&options))
 	}
 
+	for _, dropin := range spec.System.Systemd.Dropins {
+		options := osbuild.SystemdUnitStageOptions{
+			Unit:   dropin.Unit,
+			Dropin: dropin.Dropin,
+			Config: osbuild.SystemdServiceUnitDropin{},
+		}
+		switch dropin.Type {
+		case "system":
+			options.UnitType = osbuild.SystemUnitType
+		case "global":
+			options.UnitType = osbuild.GlobalUnitType
+		default:
+			return osbuild.Pipeline{}, fmt.Errorf("unknown systemd unit type %q", dropin.Type)
+		}
+
+		if service := dropin.Config.Service; !service.Unset() {
+			options.Config.Service = &osbuild.SystemdUnitServiceSection{
+				EnvironmentFile: slices.Clone(service.EnvironmentFile),
+			}
+
+			if len(service.Environment) > 0 {
+				options.Config.Service.Environment = make([]osbuild.EnvironmentVariable, len(service.Environment))
+				for idx, kv := range service.Environment {
+					options.Config.Service.Environment[idx] = osbuild.EnvironmentVariable{
+						Key:   kv.Key,
+						Value: kv.Value,
+					}
+				}
+			}
+		}
+
+		if unit := dropin.Config.Unit; !unit.Unset() {
+			options.Config.Unit = &osbuild.SystemdUnitSection{
+				FileExists: unit.ConditionPathExists,
+			}
+		}
+
+		pipeline.AddStage(osbuild.NewSystemdUnitStage(&options))
+	}
+
 	for _, dracutcfg := range spec.System.Init.Dracut {
 		options := osbuild.DracutConfStageOptions{
 			Filename: dracutcfg.Filename,
