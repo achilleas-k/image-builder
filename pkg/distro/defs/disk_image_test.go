@@ -5,12 +5,12 @@ import (
 	"math/rand"
 	"testing"
 
+	"github.com/osbuild/blueprint/pkg/blueprint"
 	"github.com/osbuild/image-builder/internal/cmdutil"
 	"github.com/osbuild/image-builder/pkg/arch"
 	"github.com/osbuild/image-builder/pkg/disk"
 	"github.com/osbuild/image-builder/pkg/distro"
 	"github.com/osbuild/image-builder/pkg/manifest"
-	"github.com/osbuild/image-builder/pkg/platform"
 	"github.com/osbuild/image-builder/pkg/rpmmd"
 	"github.com/osbuild/image-builder/pkg/runner"
 	"github.com/stretchr/testify/require"
@@ -47,13 +47,26 @@ func TestDiskImage(t *testing.T) {
 	pt, err := disk.NewCustomPartitionTable(nil, &ptOptions, nil, rng)
 	require.NoError(err)
 
-	p := platform.Data{}
-	it := &imageType{}
-	opt := distro.ImageOptions{}
+	// initialise a full distribution because constructing a full
+	// distro->arch->imageType mapping is a PITA
+	fedora, err := New("fedora-44")
+	require.NoError(err)
+	x86, err := fedora.GetArch("x86_64")
+	require.NoError(err)
+	qcow2if, err := x86.GetImageType("qcow2")
+	require.NoError(err)
 
-	old := manifest.NewOS(buildPipeline, &p, nil)
+	qcow2 := qcow2if.(*imageType) // should be fine
+	require.NotNil(qcow2, "ImageType conversion failed (probably)")
+
+	opt := distro.ImageOptions{}
+	bp := blueprint.Blueprint{
+		Customizations: &blueprint.Customizations{},
+	}
+
+	old := manifest.NewOS(buildPipeline, qcow2.platform, nil)
 	old.PartitionTable = pt
-	osc, err := osCustomizations(it, rpmmd.PackageSet{}, opt, nil, nil)
+	osc, err := osCustomizations(qcow2, rpmmd.PackageSet{}, opt, nil, &bp)
 	require.NoError(err)
 	old.OSCustomizations = osc
 
@@ -65,10 +78,7 @@ func TestDiskImage(t *testing.T) {
 	oldPipeline, err := old.Serialize()
 	require.NoError(err)
 
-	olds, err := json.Marshal(oldPipeline)
-	require.NoError(err)
-
-	spec, err := ImageSpecFrom(it)
+	spec, err := ImageSpecFrom(qcow2)
 	require.NoError(err)
 
 	neu := NewOSPipeline(spec)
@@ -76,8 +86,11 @@ func TestDiskImage(t *testing.T) {
 	neu.SerializeStart(inp)
 	neuPipeline, err := neu.Serialize()
 	require.NoError(err)
-	neus, err := json.Marshal(neuPipeline)
-	require.NoError(err)
 
-	require.Equal(olds, neus)
+	// indenting and stringifying makes the failure diff easier to read
+	olds, err := json.MarshalIndent(oldPipeline, "", "  ")
+	require.NoError(err)
+	neus, err := json.MarshalIndent(neuPipeline, "", "  ")
+	require.NoError(err)
+	require.Equal(string(olds), string(neus))
 }
