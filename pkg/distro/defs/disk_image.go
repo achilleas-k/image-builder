@@ -409,6 +409,16 @@ func (p NewOS) Serialize() (osbuild.Pipeline, error) {
 		pipeline.AddStage(osbuild.NewSystemdUnitStage(&options))
 	}
 
+	if !spec.System.Systemd.Services.Unset() || spec.System.Systemd.DefaultTarget != "" {
+		services := spec.System.Systemd.Services
+		pipeline.AddStage(osbuild.NewSystemdStage(&osbuild.SystemdStageOptions{
+			EnabledServices:  slices.Clone(services.Enable),
+			DisabledServices: slices.Clone(services.Disable),
+			MaskedServices:   slices.Clone(services.Mask),
+			DefaultTarget:    spec.System.Systemd.DefaultTarget,
+		}))
+	}
+
 	if !spec.System.Security.SELinux.Disabled {
 		// TODO: the ImageSpec needs to change to support configuring the
 		// policy or even the file contexts path directly.

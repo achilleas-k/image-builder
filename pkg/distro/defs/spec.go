@@ -182,6 +182,10 @@ type SystemdServices struct {
 	Mask    []string `yaml:"mask,omitempty"`
 }
 
+func (ss SystemdServices) Unset() bool {
+	return len(ss.Enable)+len(ss.Disable)+len(ss.Mask) == 0
+}
+
 type SystemdLogind struct {
 	Configs SystemdLogindDropins `yaml:"configs,omitempty"`
 }
