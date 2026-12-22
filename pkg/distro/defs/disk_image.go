@@ -433,6 +433,13 @@ func (p NewOS) Serialize() (osbuild.Pipeline, error) {
 		}))
 	}
 
+	if machineIDfirstBoot := spec.System.Systemd.MachineID.FirstBoot; machineIDfirstBoot != "" {
+		pipeline.AddStage(osbuild.NewMachineIdStage(&osbuild.MachineIdStageOptions{
+			// TODO: verify string, perhaps using an string-to-enum function for osbuild.MachineIdFirstBoot
+			FirstBoot: osbuild.MachineIdFirstBoot(machineIDfirstBoot),
+		}))
+	}
+
 	if !spec.System.Security.SELinux.Disabled {
 		// TODO: the ImageSpec needs to change to support configuring the
 		// policy or even the file contexts path directly.
