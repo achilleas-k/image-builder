@@ -419,6 +419,20 @@ func (p NewOS) Serialize() (osbuild.Pipeline, error) {
 		}))
 	}
 
+	if presets := spec.System.Systemd.Presets; len(presets) > 0 {
+		options := make([]osbuild.Preset, len(presets))
+		for idx, preset := range presets {
+			options[idx] = osbuild.Preset{
+				Name: preset.Name,
+				// TODO: verify string, perhaps using an string-to-enum function for osbuild.Preset
+				State: osbuild.PresetState(preset.State),
+			}
+		}
+		pipeline.AddStage(osbuild.NewSystemdPresetStage(&osbuild.SystemdPresetStageOptions{
+			Presets: options,
+		}))
+	}
+
 	if !spec.System.Security.SELinux.Disabled {
 		// TODO: the ImageSpec needs to change to support configuring the
 		// policy or even the file contexts path directly.
