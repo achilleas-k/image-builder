@@ -409,6 +409,24 @@ func (p NewOS) Serialize() (osbuild.Pipeline, error) {
 		pipeline.AddStage(osbuild.NewSystemdUnitStage(&options))
 	}
 
+	if !spec.System.Security.SELinux.Disabled {
+		// TODO: the ImageSpec needs to change to support configuring the
+		// policy or even the file contexts path directly.
+		// The handling here represents two steps in the original OS pipeline
+		// generator:
+		// 1. When NoSELinux is false or unset in ImageConfig,
+		//    OSCustomizations.SELinux is set to "targeted" (handled in
+		//    the osCustomizations() function).
+		// 2. When OSCustomizations.SELinux is set, the string is used to
+		//    construct the path to the file contexts based on the policy
+		//    name ("targeted").
+
+		// NOTE: this stage should always be last (in this pipeline)
+		pipeline.AddStage(osbuild.NewSELinuxStage(&osbuild.SELinuxStageOptions{
+			FileContexts: "etc/selinux/targeted/contexts/files/file_contexts",
+		}))
+	}
+
 	for _, dracutcfg := range spec.System.Init.Dracut {
 		options := osbuild.DracutConfStageOptions{
 			Filename: dracutcfg.Filename,

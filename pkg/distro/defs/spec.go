@@ -336,6 +336,7 @@ type ComplianceConfig struct {
 
 type SELinuxConfig struct {
 	Disabled bool `yaml:"disabled,omitempty"`
+	// TODO: drop disabled, add policy name or consider supporting the contexts path directly
 }
 
 type SystemdDropins []SystemdDropin
